@@ -279,7 +279,9 @@ fun CupertinoLiquidButton(
                     },
                     onDrawBackdrop = { drawBackdrop ->
                         drawBackdrop()
-                        graphicsLayer.record { drawBackdrop() }
+                        if (adaptToBackdrop) {
+                            graphicsLayer.record { drawBackdrop() }
+                        }
                     }
                 )
                 .then(if (hasOpticalDepth) Modifier else Modifier.glassEdge(shape, softShadow = true))
