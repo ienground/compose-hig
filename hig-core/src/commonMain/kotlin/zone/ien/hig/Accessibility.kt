@@ -21,6 +21,7 @@
 package zone.ien.hig
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -53,6 +54,14 @@ expect val Accessibility.isHighContrastEnabled: Boolean
  * Checks if reduced transparency is enabled in the system.
  */
 expect val Accessibility.isReduceTransparencyEnabled: Boolean
+
+/**
+ * 하위 Cupertino 컴포넌트의 투명도 줄이기 설정입니다.
+ *
+ * `true`는 불투명 재질을 적용하고, `false`는 기본 유리 재질을 적용합니다.
+ * 기본값인 `null`은 시스템 설정을 따릅니다.
+ */
+val LocalCupertinoReduceTransparency = compositionLocalOf<Boolean?> { null }
 
 /**
  * Adjust color contrast if corresponding OS accessibility system preference is enabled

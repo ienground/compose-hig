@@ -499,14 +499,14 @@ iOS에서는 `UIAlertController`를 사용하며, 다른 대상에서는 Compose
 
 ### 플랫폼 내비게이션 바
 
-iOS UIKit `UINavigationController`처럼 플랫폼이 내비게이션 바를 그리는 화면(예: compose-swift-navigation3의 네이티브 화면)에서는 그 바가 차지하는 여백을 `LocalCupertinoNativeBarsPadding`으로 넘깁니다. 화면 코드는 바꾸지 않아도 됩니다.
+iOS UIKit `UINavigationController`처럼 플랫폼이 내비게이션 바를 그리는 화면(예: Navite의 네이티브 화면)에서는 그 바가 차지하는 여백을 `LocalCupertinoNativeBarsPadding`으로 넘깁니다. 화면 코드는 바꾸지 않아도 됩니다.
 
 ```kotlin
 import androidx.compose.runtime.CompositionLocalProvider
 import zone.ien.hig.LocalCupertinoNativeBarsPadding
-import zone.ien.navigation.LocalNativeScreen
-import zone.ien.navigation.NativeNavigationFrame
-import zone.ien.navigation.nativeContentPadding
+import zone.ien.navite.LocalNativeScreen
+import zone.ien.navite.NativeNavigationFrame
+import zone.ien.navite.nativeContentPadding
 
 NativeNavigationFrame(frame = { content ->
     CompositionLocalProvider(
@@ -572,6 +572,17 @@ NativeNavigationFrame(frame = { content ->
 - [`LocalCupertinoRightSystemArea`](hig/src/commonMain/kotlin/zone/ien/hig/CupertinoBarPlacement.kt)는 기본값이 `true`인 `CompositionLocal<Boolean>`입니다. 현재 패널이 오른쪽 시스템 영역을 담당하는지 나타내며, `AdaptiveListDetailPane`이 목록·상세 레이아웃에 맞게 범위를 지정합니다. [Duo 통합 방법](#duo)을 참고하세요.
 - [`Accessibility`](hig-core/src/commonMain/kotlin/zone/ien/hig/Accessibility.kt)는 `isHighContrastEnabled`, `isReduceTransparencyEnabled`를 제공하며, [`rememberCupertinoHapticFeedback()`](hig-core/src/commonMain/kotlin/zone/ien/hig/CupertinoHapticFeedback.kt)은 Compose `HapticFeedback`을 반환합니다.
 
+`LocalCupertinoReduceTransparency`로 앱 설정을 하위 Cupertino 컴포넌트에 적용할 수 있습니다. `true`는 불투명 재질을 적용하고, `false`는 유리 재질을 적용합니다. 기본값 `null`은 시스템 설정을 따릅니다. Navite의 iOS 네이티브 화면은 별도 composition에서 실행되므로 화면을 감싸는 `NavEntryDecorator`에서 값을 제공하세요.
+
+```kotlin
+import androidx.compose.runtime.CompositionLocalProvider
+import zone.ien.hig.LocalCupertinoReduceTransparency
+
+CompositionLocalProvider(LocalCupertinoReduceTransparency provides !glassEnabled) {
+    App()
+}
+```
+
 <a id="glass-api"></a>
 
 ### Liquid 버튼 매개변수
@@ -601,14 +612,14 @@ NativeNavigationFrame(frame = { content ->
 
 | 설정 | 저장소 값 / 요구 사항 |
 |------|----------------------|
-| Kotlin / Compose compiler plugin | `2.4.21` |
-| Compose Multiplatform | `1.12.2` |
-| Material 3 의존성 | `1.12.0-alpha03` |
-| Android Gradle Plugin | `9.3.1` |
+| Kotlin / Compose compiler plugin | `2.5.0` |
+| Compose Multiplatform | `1.13.0` |
+| Material 3 의존성 | `1.13.0` |
+| Android Gradle Plugin | `9.4.1` |
 | Gradle wrapper | `9.7.0` |
-| Android SDK | 최소 `29`, compile `37` 및 minor API `1`, 샘플 target `37` |
+| Android SDK | 최소 `29`, compile `37` 및 minor API `2`, 샘플 target `37` |
 | JVM 바이트코드 | Android 및 Desktop 라이브러리 코드의 타깃은 `17` |
-| 빌드 JDK | 배포 workflow는 JDK `21`, 테스트·데모 배포 workflow는 현재 JDK `17` 선언 |
+| 빌드 JDK | 배포·테스트·데모 배포 workflow에서 JDK `21` 사용 |
 | iOS 샘플 deployment target | Xcode 프로젝트에 `15.3` 설정. 모든 라이브러리 의존성의 최소 버전을 검증한 값은 아님 |
 | Apple 빌드 | macOS 및 적절한 Xcode/SDK 설치 필요 |
 | 브라우저 테스트 | Karma headless 실행에 Chrome/Chromium 필요 |

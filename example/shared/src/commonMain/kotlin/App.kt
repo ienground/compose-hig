@@ -6,9 +6,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import zone.ien.navigation.LocalNativeScreen
-import zone.ien.navigation.NativeNavigationFrame
-import zone.ien.navigation.nativeContentPadding
+import zone.ien.navite.LocalNativeScreen
+import zone.ien.navite.NativeNavigationFrame
+import zone.ien.navite.nativeContentPadding
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection

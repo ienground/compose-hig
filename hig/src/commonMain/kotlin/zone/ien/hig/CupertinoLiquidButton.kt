@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.isSpecified
@@ -65,6 +66,7 @@ import zone.ien.hig.CupertinoLiquidButtonDefaults.glassButtonColors
 import zone.ien.hig.theme.CupertinoTheme
 import zone.ien.hig.theme.darkColorScheme
 import zone.ien.hig.theme.lightColorScheme
+import zone.ien.hig.utils.cupertinoReduceTransparency
 import zone.ien.hig.utils.InteractiveHighlight
 import zone.ien.hig.utils.CupertinoGlassDefaults
 import zone.ien.hig.utils.glassEdge
@@ -146,7 +148,9 @@ fun CupertinoLiquidButton(
     val targetGraphicsLayer = rememberGraphicsLayer()
 
     val materialTint = CupertinoGlassDefaults.tint
-    val hasOpticalDepth = enabled && !Accessibility.isReduceTransparencyEnabled
+    val reduceTransparency = cupertinoReduceTransparency
+    val hasOpticalDepth = enabled && !reduceTransparency
+    val adaptToBackdrop = isBackgroundAdaptive && !reduceTransparency
     val surfaceSheen = remember {
         Brush.verticalGradient(
             0f to Color.White.copy(alpha = 0.14f),
@@ -163,7 +167,7 @@ fun CupertinoLiquidButton(
         contentColorAnimation.animateTo(contentColor, tween(180))
     }
 
-    if (isBackgroundAdaptive) {
+    if (adaptToBackdrop) {
         val defaultColor = CupertinoTheme.colorScheme.systemBackground
         val sampleLayer = rememberGraphicsLayer()
         LaunchedEffect(graphicsLayer, sampleLayer, isLightTheme, enabled, defaultColor) {
@@ -219,9 +223,10 @@ fun CupertinoLiquidButton(
                     backdrop = backdrop,
                     shape = { shape },
                     effects = {
+                        if (reduceTransparency) return@drawBackdrop
                         val l = (luminanceAnimation.value * 2f - 1f).let { sign(it) * it * it }
                         colorControls(saturation = CupertinoGlassDefaults.saturation)
-                        if (isBackgroundAdaptive) {
+                        if (adaptToBackdrop) {
                             blur(
                                 if (l > 0f) lerp(10.dp.toPx(), 18.dp.toPx(), l)
                                 else lerp(16.dp.toPx(), 10.dp.toPx(), -l)
@@ -259,7 +264,9 @@ fun CupertinoLiquidButton(
                         )
                     },
                     onDrawSurface = {
-                        if (tintColor.isSpecified) {
+                        if (reduceTransparency) {
+                            drawRect(if (tintColor.isSpecified) tintColor.compositeOver(materialTint) else materialTint)
+                        } else if (tintColor.isSpecified) {
                             drawRect(tintColor, blendMode = BlendMode.Hue)
                             drawRect(tintColor.copy(alpha = tintColor.alpha * 0.94f))
                         } else {
@@ -272,7 +279,9 @@ fun CupertinoLiquidButton(
                     },
                     onDrawBackdrop = { drawBackdrop ->
                         drawBackdrop()
-                        graphicsLayer.record { drawBackdrop() }
+                        if (adaptToBackdrop) {
+                            graphicsLayer.record { drawBackdrop() }
+                        }
                     }
                 )
                 .then(if (hasOpticalDepth) Modifier else Modifier.glassEdge(shape, softShadow = true))
@@ -303,7 +312,7 @@ fun CupertinoLiquidButton(
             verticalAlignment = Alignment.CenterVertically,
             content = {
                 CompositionLocalProvider(
-                    LocalContentColor provides if (isBackgroundAdaptive) contentColorAnimation.value else contentColor,
+                    LocalContentColor provides if (adaptToBackdrop) contentColorAnimation.value else contentColor,
                 ) {
                     ProvideTextStyle(
                         size.textStyle(CupertinoTheme.typography).let { textStyle ->

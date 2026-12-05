@@ -19,11 +19,7 @@ Android Studio의 Run Configuration으로 각 플랫폼을 실행할 수 있습�
 
 전환해도 백스택과 외형 설정은 유지하지만, 화면 composition은 다시 생성하므로 검색·스크롤·데모의 화면 내부 상태는 초기화됩니다. iOS 네이티브 모드는 단일 스택이며, CMP 모드의 넓은 화면 목록·상세 배치는 CMP 모드에서 확인할 수 있습니다. 샘플 iOS 앱의 최소 버전은 18.2입니다.
 
-`zone.ien.navigation:navigation:0.0.0`은 `example/shared`에서만 사용합니다. 로컬 버전은 다음 명령으로 먼저 배포합니다. 저장소 설정의 `mavenLocal`은 `zone.ien.navigation` 그룹에만 적용됩니다.
-
-```shell
-../compose-swift-navigation3/gradlew -p ../compose-swift-navigation3 :library:publishToMavenLocal
-```
+`example/shared`는 Maven Central의 `zone.ien.navite:navite`를 사용합니다.
 
 ## Running on Desktop
 
