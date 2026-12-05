@@ -22,10 +22,10 @@
 
 package adaptive
 
-import zone.ien.navigation.LocalNativeScreen
-import zone.ien.navigation.rememberNativeScroll
-import zone.ien.navigation.NativeBarItems
-import zone.ien.navigation.NativeBarButton
+import zone.ien.navite.LocalNativeScreen
+import zone.ien.navite.rememberNativeScroll
+import zone.ien.navite.NativeBarItems
+import zone.ien.navite.NativeBarButton
 
 import zone.ien.hig.CupertinoTopAppBarDefaults
 import RootDetails

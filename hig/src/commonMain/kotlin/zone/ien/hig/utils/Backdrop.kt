@@ -39,9 +39,15 @@ import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import zone.ien.hig.Accessibility
+import zone.ien.hig.LocalCupertinoReduceTransparency
 import zone.ien.hig.isHighContrastEnabled
 import zone.ien.hig.isReduceTransparencyEnabled
 import zone.ien.hig.theme.CupertinoTheme
+
+internal val cupertinoReduceTransparency: Boolean
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalCupertinoReduceTransparency.current ?: Accessibility.isReduceTransparencyEnabled
 
 internal val LocalCupertinoBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 
@@ -66,7 +72,7 @@ internal object CupertinoGlassDefaults {
     val tint: Color
         @Composable
         @ReadOnlyComposable
-        get() = if (Accessibility.isReduceTransparencyEnabled) {
+        get() = if (cupertinoReduceTransparency) {
             opaqueMaterial
         } else if (CupertinoTheme.colorScheme.isDark) {
             Color(0xFF6C7076).copy(alpha = 0.36f)
@@ -77,7 +83,7 @@ internal object CupertinoGlassDefaults {
     val panelTint: Color
         @Composable
         @ReadOnlyComposable
-        get() = if (Accessibility.isReduceTransparencyEnabled) {
+        get() = if (cupertinoReduceTransparency) {
             opaqueMaterial
         } else if (CupertinoTheme.colorScheme.isDark) {
             Color(0xFF3A3D43).copy(alpha = 0.86f)
@@ -158,7 +164,7 @@ internal fun BackdropEffectScope.cupertinoGlassEffects(
 @Composable
 fun Modifier.cupertinoSidebarMaterial(backdrop: LayerBackdrop): Modifier {
     val tint = CupertinoGlassDefaults.tint.copy(
-        alpha = if (Accessibility.isReduceTransparencyEnabled) 1f
+        alpha = if (cupertinoReduceTransparency) 1f
         else if (CupertinoTheme.colorScheme.isDark) 0.38f else 0.5f,
     )
     return drawBackdrop(

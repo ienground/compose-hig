@@ -31,7 +31,7 @@ import platform.UIKit.removeFromParentViewController
 import platform.UIKit.willMoveToParentViewController
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
-import zone.ien.navigation.NativeNavigationViewController
+import zone.ien.navite.NativeNavigationViewController
 import androidx.compose.ui.window.ComposeUIViewController
 import platform.UIKit.UIViewController
 import zone.ien.hig.enableCupertinoParallelRenderingFix

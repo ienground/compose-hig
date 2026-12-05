@@ -52,6 +52,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.draw.clipToBounds
+import zone.ien.hig.utils.cupertinoReduceTransparency
 import zone.ien.hig.utils.LocalCupertinoBackdropCoordinates
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.ui.platform.LocalDensity
@@ -128,9 +129,9 @@ import com.kyant.backdrop.effects.runtimeShaderEffect
  * [bottomBar] are not present, as the scaffold expect [topBar]/[bottomBar] to handle insets
  * instead. 부모 레이아웃에서 이미 소비한 인셋은 제외합니다.
  * @param appBarsBlurAlpha app bars opacity level. Default lvl is similar to iOS one and
- * supports [Accessibility.isReduceTransparencyEnabled]
- * @param appBarsBlurAlpha app bars blur radius. Default radius is similar to iOS one and
- * supports [Accessibility.isReduceTransparencyEnabled]
+ * supports [LocalCupertinoReduceTransparency]
+ * @param appBarsBlurRadius app bars blur radius. Default radius is similar to iOS one and
+ * supports [LocalCupertinoReduceTransparency]
  * @param content content of the screen. The lambda receives a [PaddingValues] that should be
  * applied to the content root via [Modifier.padding] and [Modifier.consumeWindowInsets] to
  * properly offset top and bottom bars. If using [Modifier.verticalScroll] or lazy lists,
@@ -151,8 +152,8 @@ fun CupertinoScaffold(
     containerColor: Color = CupertinoScaffoldDefaults.containerColor,
     contentColor: Color = CupertinoScaffoldDefaults.contentColor,
     contentWindowInsets: WindowInsets = CupertinoScaffoldDefaults.contentWindowInsets,
-    appBarsBlurAlpha: Float = CupertinoScaffoldDefaults.AppBarsBlurAlpha,
-    appBarsBlurRadius: Dp = CupertinoScaffoldDefaults.AppBarsBlurRadius,
+    appBarsBlurAlpha: Float = CupertinoScaffoldDefaults.resolvedAppBarsBlurAlpha,
+    appBarsBlurRadius: Dp = CupertinoScaffoldDefaults.resolvedAppBarsBlurRadius,
     hasNavigationTitle: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -193,8 +194,8 @@ fun CupertinoScaffold(
     containerColor: Color = CupertinoScaffoldDefaults.containerColor,
     contentColor: Color = CupertinoScaffoldDefaults.contentColor,
     contentWindowInsets: WindowInsets = CupertinoScaffoldDefaults.contentWindowInsets,
-    appBarsBlurAlpha: Float = CupertinoScaffoldDefaults.AppBarsBlurAlpha,
-    appBarsBlurRadius: Dp = CupertinoScaffoldDefaults.AppBarsBlurRadius,
+    appBarsBlurAlpha: Float = CupertinoScaffoldDefaults.resolvedAppBarsBlurAlpha,
+    appBarsBlurRadius: Dp = CupertinoScaffoldDefaults.resolvedAppBarsBlurRadius,
     hasNavigationTitle: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -428,8 +429,8 @@ fun CupertinoScaffold(
     containerColor: Color = CupertinoScaffoldDefaults.containerColor,
     contentColor: Color = CupertinoScaffoldDefaults.contentColor,
     contentWindowInsets: WindowInsets = CupertinoScaffoldDefaults.contentWindowInsets,
-    appBarsBlurAlpha: Float = CupertinoScaffoldDefaults.AppBarsBlurAlpha,
-    appBarsBlurRadius: Dp = CupertinoScaffoldDefaults.AppBarsBlurRadius,
+    appBarsBlurAlpha: Float = CupertinoScaffoldDefaults.resolvedAppBarsBlurAlpha,
+    appBarsBlurRadius: Dp = CupertinoScaffoldDefaults.resolvedAppBarsBlurRadius,
     hasNavigationTitle: Boolean = false,
     hasSoftBottomEdge: Boolean,
     content: @Composable (PaddingValues) -> Unit,
@@ -471,8 +472,8 @@ fun CupertinoScaffold(
     containerColor: Color = CupertinoScaffoldDefaults.containerColor,
     contentColor: Color = CupertinoScaffoldDefaults.contentColor,
     contentWindowInsets: WindowInsets = CupertinoScaffoldDefaults.contentWindowInsets,
-    appBarsBlurAlpha: Float = CupertinoScaffoldDefaults.AppBarsBlurAlpha,
-    appBarsBlurRadius: Dp = CupertinoScaffoldDefaults.AppBarsBlurRadius,
+    appBarsBlurAlpha: Float = CupertinoScaffoldDefaults.resolvedAppBarsBlurAlpha,
+    appBarsBlurRadius: Dp = CupertinoScaffoldDefaults.resolvedAppBarsBlurRadius,
     hasNavigationTitle: Boolean = false,
     hasSoftBottomEdge: Boolean,
     content: @Composable (PaddingValues) -> Unit,
@@ -892,19 +893,27 @@ private fun ScaffoldLayout(
  */
 @Immutable
 object CupertinoScaffoldDefaults {
-    val AppBarsBlurAlpha =
-        if (Accessibility.isReduceTransparencyEnabled) {
-            .85f
-        } else {
-            .5f
-        }
+    val AppBarsBlurAlpha: Float
+        get() = blurAlpha(Accessibility.isReduceTransparencyEnabled)
 
-    val AppBarsBlurRadius =
-        if (Accessibility.isReduceTransparencyEnabled) {
-            50.dp
-        } else {
-            40.dp
-        }
+    val AppBarsBlurRadius: Dp
+        get() = blurRadius(Accessibility.isReduceTransparencyEnabled)
+
+    internal val resolvedAppBarsBlurAlpha: Float
+        @Composable
+        @ReadOnlyComposable
+        get() = blurAlpha(cupertinoReduceTransparency)
+
+    internal val resolvedAppBarsBlurRadius: Dp
+        @Composable
+        @ReadOnlyComposable
+        get() = blurRadius(cupertinoReduceTransparency)
+
+    private fun blurAlpha(reduceTransparency: Boolean): Float =
+        if (reduceTransparency) .85f else .5f
+
+    private fun blurRadius(reduceTransparency: Boolean): Dp =
+        if (reduceTransparency) 50.dp else 40.dp
 
     /**
      * Default insets to be used and consumed by the scaffold content slot
@@ -1010,14 +1019,10 @@ val LocalContainerColor =
     }
 
 internal val LocalAppBarsBlurAlpha =
-    compositionLocalOf {
-        CupertinoScaffoldDefaults.AppBarsBlurAlpha
-    }
+    compositionLocalOf<Float?> { null }
 
 internal val LocalAppBarsBlurRadius =
-    compositionLocalOf {
-        CupertinoScaffoldDefaults.AppBarsBlurRadius
-    }
+    compositionLocalOf<Dp?> { null }
 
 private val LocalScaffoldSoftBottomEdge = staticCompositionLocalOf { false }
 

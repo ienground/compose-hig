@@ -97,7 +97,8 @@ kotlin {
             implementation(libs.serialization)
 
             implementation(libs.compose.navigation3)
-            implementation(libs.swift.navigation)
+            api(libs.navigation3.runtime)
+            implementation(libs.navite)
             implementation(libs.lifecycle.viewmodel)
             implementation(libs.lifecycle.runtime)
 

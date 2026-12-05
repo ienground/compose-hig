@@ -2,7 +2,7 @@
 
 package haptic
 
-import zone.ien.navigation.rememberNativeScroll
+import zone.ien.navite.rememberNativeScroll
 
 import zone.ien.hig.CupertinoTopAppBarDefaults
 import androidx.compose.foundation.layout.fillMaxSize

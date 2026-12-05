@@ -2,7 +2,7 @@
 
 package cupertino
 
-import zone.ien.navigation.nativeScrollExclusion
+import zone.ien.navite.nativeScrollExclusion
 import IsIos
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.PaddingValues
