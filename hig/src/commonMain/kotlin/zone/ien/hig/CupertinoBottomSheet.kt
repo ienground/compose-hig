@@ -105,8 +105,8 @@ fun CupertinoBottomSheetContent(
         LocalContentColor.current.takeOrElse {
             CupertinoBottomSheetDefaults.contentColor
         },
-    appBarsAlpha: Float = LocalAppBarsBlurAlpha.current,
-    appBarsBlurRadius: Dp = LocalAppBarsBlurRadius.current,
+    appBarsAlpha: Float = LocalAppBarsBlurAlpha.current ?: CupertinoScaffoldDefaults.resolvedAppBarsBlurAlpha,
+    appBarsBlurRadius: Dp = LocalAppBarsBlurRadius.current ?: CupertinoScaffoldDefaults.resolvedAppBarsBlurRadius,
     hasNavigationTitle: Boolean = false,
     topBar: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},

@@ -499,14 +499,14 @@ On iOS this uses `UIAlertController`; on other targets it delegates to the Compo
 
 ### Platform Navigation Bars
 
-On screens whose navigation bar is drawn by the platform, such as a UIKit `UINavigationController` (for example the native screens of compose-swift-navigation3), pass the padding those bars take through `LocalCupertinoNativeBarsPadding`. Screen code stays the same.
+On screens whose navigation bar is drawn by the platform, such as a UIKit `UINavigationController` (for example the native screens of Navite), pass the padding those bars take through `LocalCupertinoNativeBarsPadding`. Screen code stays the same.
 
 ```kotlin
 import androidx.compose.runtime.CompositionLocalProvider
 import zone.ien.hig.LocalCupertinoNativeBarsPadding
-import zone.ien.navigation.LocalNativeScreen
-import zone.ien.navigation.NativeNavigationFrame
-import zone.ien.navigation.nativeContentPadding
+import zone.ien.navite.LocalNativeScreen
+import zone.ien.navite.NativeNavigationFrame
+import zone.ien.navite.nativeContentPadding
 
 NativeNavigationFrame(frame = { content ->
     CompositionLocalProvider(
@@ -572,6 +572,17 @@ Public component functions generally live in `zone.ien.hig`; themes in `zone.ien
 - [`LocalCupertinoRightSystemArea`](hig/src/commonMain/kotlin/zone/ien/hig/CupertinoBarPlacement.kt) is a `CompositionLocal<Boolean>` defaulting to `true`. It indicates whether the current pane owns the right-side system area; `AdaptiveListDetailPane` scopes it for list-detail layouts. See [Duo integration](#duo).
 - [`Accessibility`](hig-core/src/commonMain/kotlin/zone/ien/hig/Accessibility.kt) exposes `isHighContrastEnabled` and `isReduceTransparencyEnabled`; [`rememberCupertinoHapticFeedback()`](hig-core/src/commonMain/kotlin/zone/ien/hig/CupertinoHapticFeedback.kt) returns Compose `HapticFeedback`.
 
+Provide `LocalCupertinoReduceTransparency` to apply an app preference to Cupertino components in its scope. Use `true` for opaque materials, `false` for glass, or the default `null` to follow the system. On iOS, Navite native screens use separate compositions. Provide the value inside the `NavEntryDecorator` that wraps each screen.
+
+```kotlin
+import androidx.compose.runtime.CompositionLocalProvider
+import zone.ien.hig.LocalCupertinoReduceTransparency
+
+CompositionLocalProvider(LocalCupertinoReduceTransparency provides !glassEnabled) {
+    App()
+}
+```
+
 <a id="glass-api"></a>
 
 ### Liquid Button Parameters
@@ -601,14 +612,14 @@ These are the **current source build settings**, not a compatibility promise for
 
 | Setting | Repository value / requirement |
 |---------|--------------------------------|
-| Kotlin / Compose compiler plugin | `2.4.21` |
-| Compose Multiplatform | `1.12.2` |
-| Material 3 dependency | `1.12.0-alpha03` |
-| Android Gradle Plugin | `9.3.1` |
+| Kotlin / Compose compiler plugin | `2.5.0` |
+| Compose Multiplatform | `1.13.0` |
+| Material 3 dependency | `1.13.0` |
+| Android Gradle Plugin | `9.4.1` |
 | Gradle wrapper | `9.7.0` |
-| Android SDK | Minimum `29`; compile `37` with minor API `1`; sample target `37` |
+| Android SDK | Minimum `29`; compile `37` with minor API `2`; sample target `37` |
 | JVM bytecode | Target `17` for Android and Desktop library code |
-| Build JDK | Publishing workflow uses JDK `21`; test/deploy workflows currently declare JDK `17` |
+| Build JDK | Publish, test, and deploy workflows use JDK `21` |
 | iOS sample deployment target | `15.3` in the Xcode project; not a verified minimum for all library dependencies |
 | Apple builds | macOS and an appropriate Xcode/SDK installation |
 | Browser tests | Chrome/Chromium for the configured Karma headless runner |

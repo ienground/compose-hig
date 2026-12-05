@@ -44,10 +44,62 @@ import zone.ien.hig.theme.LocalColorScheme
 import zone.ien.hig.theme.darkColorScheme
 import zone.ien.hig.theme.isInitializedCupertinoTheme
 import zone.ien.hig.theme.lightColorScheme
+import zone.ien.hig.utils.CupertinoGlassDefaults
 
 @Suppress("DEPRECATION")
 @OptIn(ExperimentalTestApi::class, InternalCupertinoApi::class, InternalComposeUiApi::class)
 class CupertinoThemeAccessibilityTest {
+    @Test
+    fun glassMaterialsFollowScopedReduceTransparencyChanges() = runComposeUiTest {
+        val override = mutableStateOf<Boolean?>(null)
+        var materials = emptyList<Color>()
+        var nestedTint = Color.Unspecified
+        var barBlurAlpha = 0f
+        setContent {
+            CupertinoTheme(colorScheme = lightColorScheme()) {
+                CompositionLocalProvider(LocalCupertinoReduceTransparency provides override.value) {
+                    val tint = CupertinoGlassDefaults.tint
+                    val panelTint = CupertinoDropdownMenuDefaults.ContainerColor
+                    val alertTint = CupertinoDialogsDefaults.AlertContainerColor
+                    val blurAlpha = CupertinoScaffoldDefaults.resolvedAppBarsBlurAlpha
+                    SideEffect {
+                        materials = listOf(tint, panelTint, alertTint)
+                        barBlurAlpha = blurAlpha
+                    }
+
+                    CompositionLocalProvider(LocalCupertinoReduceTransparency provides false) {
+                        val transparentTint = CupertinoGlassDefaults.tint
+                        SideEffect { nestedTint = transparentTint }
+                    }
+                }
+            }
+        }
+
+        runOnIdle {
+            assertFalse(Accessibility.isReduceTransparencyEnabled)
+            assertEquals(
+                listOf(
+                    Color.White.copy(alpha = 0.38f),
+                    Color(0xFFF7F7F9).copy(alpha = 0.82f),
+                    Color.White.copy(alpha = 0.7f),
+                ),
+                materials,
+            )
+            assertEquals(0.5f, barBlurAlpha)
+            override.value = true
+        }
+        runOnIdle {
+            assertEquals(List(3) { Color(0xFFF2F2F7) }, materials)
+            assertEquals(Color.White.copy(alpha = 0.38f), nestedTint)
+            assertEquals(0.85f, barBlurAlpha)
+            override.value = null
+        }
+        runOnIdle {
+            assertEquals(nestedTint, materials.first())
+            assertEquals(0.5f, barBlurAlpha)
+        }
+    }
+
     @Test
     fun unwrappedColorsFollowSystemAppearanceChanges() = runComposeUiTest {
         val systemTheme = mutableStateOf(SystemTheme.Light)

@@ -61,6 +61,7 @@ import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.capsule.ContinuousRoundedRectangle
 import zone.ien.hig.theme.CupertinoTheme
+import zone.ien.hig.utils.cupertinoReduceTransparency
 import zone.ien.hig.utils.glassEdge
 
 /**
@@ -88,7 +89,8 @@ fun CupertinoLiquidAlertDialog(
     buttonsOrientation: Orientation = CupertinoLiquidDialogsDefaults.ButtonOrientation,
     buttons: AlertDialogActionsScope.() -> Unit,
 ) {
-    val useDefaultAlertMaterial = containerColor == CupertinoDialogsDefaults.AlertContainerColor
+    val useDefaultAlertMaterial =
+        !cupertinoReduceTransparency && containerColor == CupertinoDialogsDefaults.AlertContainerColor
     val isDarkTheme = CupertinoTheme.colorScheme.isDark
     AnimatedDialog(
         properties = properties,

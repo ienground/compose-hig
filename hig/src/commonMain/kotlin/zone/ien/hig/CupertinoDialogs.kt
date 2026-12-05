@@ -118,6 +118,7 @@ import zone.ien.hig.theme.CupertinoTheme
 import zone.ien.hig.theme.isDark
 import zone.ien.hig.theme.systemBlue
 import zone.ien.hig.theme.systemRed
+import zone.ien.hig.utils.cupertinoReduceTransparency
 import zone.ien.hig.utils.CupertinoGlassDefaults
 import zone.ien.hig.utils.LocalCupertinoBackdrop
 import zone.ien.hig.utils.LocalCupertinoDialogBackdrop
@@ -291,7 +292,8 @@ private fun CupertinoDialogPanel(
     emphasizeDefaultAction: Boolean = true,
 ) {
     val backdrop = rememberCupertinoDialogBackdrop()
-    val useDefaultAlertMaterial = containerColor == CupertinoDialogsDefaults.AlertContainerColor
+    val useDefaultAlertMaterial =
+        !cupertinoReduceTransparency && containerColor == CupertinoDialogsDefaults.AlertContainerColor
     val isDarkTheme = CupertinoTheme.colorScheme.isDark
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val dialogMaxHeight = if (maxHeight != Dp.Infinity) maxHeight * 0.85f else Dp.Infinity
@@ -502,7 +504,7 @@ object CupertinoDialogsDefaults {
     val AlertContainerColor: Color
         @Composable
         @ReadOnlyComposable
-        get() = if (Accessibility.isReduceTransparencyEnabled) {
+        get() = if (cupertinoReduceTransparency) {
             if (CupertinoTheme.colorScheme.isDark) Color(0xFF1A1A1A) else Color(0xFFF2F2F7)
         } else if (CupertinoTheme.colorScheme.isDark) {
             Color(0xFF1A1A1A).copy(alpha = 0.72f)
@@ -526,7 +528,7 @@ internal fun DrawScope.drawAlertDialogSurface(
     useDefaultMaterial: Boolean,
     isDark: Boolean,
 ) {
-    if (!useDefaultMaterial || Accessibility.isReduceTransparencyEnabled) {
+    if (!useDefaultMaterial) {
         drawRect(containerColor)
     } else if (isDark) {
         drawRect(Color(0xFF1A1A1A).copy(alpha = 0.72f))
