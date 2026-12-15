@@ -1,7 +1,7 @@
 [versions]
 agp = "9.4.1"
 kotlin = "2.5.0"
-lib-version-name = "27.2.7-alpha02"
+lib-version-name = "27.3.0"
 
 # plugin
 compose-plugin = "1.13.0"
